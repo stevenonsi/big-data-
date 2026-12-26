@@ -1,0 +1,2 @@
+# Python 3.10+ and a Java 17 or 21 JDK are also required (Spark 4.x).
+pyspark==4.3.0

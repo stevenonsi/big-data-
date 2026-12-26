@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Dataset files (large - download / copy them locally, do not commit)
+data/*
+!data/.gitkeep
+
+# Spark / IDE
+spark-warehouse/
+metastore_db/
+derby.log
+.idea/
+.vscode/
