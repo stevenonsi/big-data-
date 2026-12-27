@@ -1,0 +1,49 @@
+Q1 - Page size statistics
+Lines: 3,324,129 | valid: 3,324,031 | malformed: 98
+
+MapReduce
+  Min: 0 bytes
+  Max: 141,180,155,987 bytes
+  Average: 132,215.62 bytes
+  Time: 17.86 s
+
+Loop
+  Min: 0 bytes
+  Max: 141,180,155,987 bytes
+  Average: 132,215.62 bytes
+  Time: 14.37 s
+
+Same result: YES
+
+Q2 – Titles Starting with "The"
+
+- Both MapReduce and Loop returned the same results: 41,907 total titles and 9,165 non-English titleS.
+- MapReduce execution time: 3.403 s.
+- Loop execution time: 4.285 s.
+
+Conclusion: Both methods produced identical results, returning 41,907 total titles and 9,165 non-English titles. However, MapReduce performed better in this run, completing the task in 3.403 seconds, compared to 4.285 seconds for the Loop, making MapReduce approximately 0.88 seconds faster. The Loop updated the two counters sequentially using local variables, while MapReduce used Spark's `reduce()` operation to combine partial results across Spark tasks. However, execution times may vary between runs depending on system resources and Spark overhead.
+
+Q3 - Determine the number of unique terms appearing in the page titles.
+
+-Both MapReduce and Loop found the same number of unique terms: 1688528.
+-MapReduce execution time: 33.27 s.
+-Loop execution time: 18.09 s.
+
+
+Q4 – Title Occurrence Counts
+
+-Both MapReduce and Loop found the same number of unique titles: 2,968,695.
+-The sample results may appear in a different order because the output order is not guaranteed.
+-MapReduce execution time: 15.1 s.
+-Loop execution time: 5.71 s.
+Conclusion: The Loop performed significantly better than MapReduce in this run. It used a Python dictionary to count title occurrences locally, updating the count whenever a title appeared again. This avoided the shuffle and grouping overhead required by reduceByKey() in MapReduce. However, this does not mean that the Loop is always faster, especially with larger datasets that may benefit from distributed processing and execution times can vary between runs depending on system resources and Spark overhead.
+
+Q5 – Combine Data of Pages with the Same Title
+Each title is the key, and its value is a list of (project, hits, size) for every page with that title.
+
+MapReduce: each record is mapped to (title, [data]), and reduceByKey() joins the lists of the same title.
+Loop: a Python dictionary stores a list for each title, and each page's data is appended to it.
+Both methods produced 2,968,695 titles.
+MapReduce execution time: 32.41 s.
+Loop execution time: 10.81 s.
+Conclusion: The Loop was faster here (10.81 s vs 32.41 s) because the data is small enough to fit on one machine. It goes through the records once and adds each page straight to its title's list in a dictionary. MapReduce has extra work: it must shuffle the data, moving pages with the same title to the same partition before joining them. Here, that extra work cost more time than parallel processing saved.
